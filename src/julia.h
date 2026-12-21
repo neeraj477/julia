@@ -2821,6 +2821,7 @@ JL_DLLEXPORT int jl_process_events(void) JL_CANSAFEPOINT;
 JL_DLLEXPORT struct uv_loop_s *jl_global_event_loop(void) JL_NOTSAFEPOINT;
 
 JL_DLLEXPORT void jl_close_uv(struct uv_handle_s *handle) JL_CANSAFEPOINT;
+JL_DLLEXPORT void jl_forceclose_uv(struct uv_handle_s *handle) JL_CANSAFEPOINT;
 
 JL_DLLEXPORT jl_array_t *jl_take_buffer(ios_t *s) JL_CANSAFEPOINT;
 

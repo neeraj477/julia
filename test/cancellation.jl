@@ -1597,8 +1597,7 @@ end
     end
 end
 
-# a Windows named pipe has no shutdown request to wait on
-Sys.iswindows() || @testset "cancellation of closewrite (shutdown) waits" begin
+@testset "cancellation of closewrite (shutdown) waits" begin
     p = linked_pipe()
     try
         # A blocked write keeps the shutdown request (which queues behind it)
@@ -1608,7 +1607,10 @@ Sys.iswindows() || @testset "cancellation of closewrite (shutdown) waits" begin
         tw, srcw = cancellable(() -> write(p, big))
         @test timedwait(() -> parked_on(tw, p.in), 10.0) == :ok
         ts, srcs = cancellable(() -> closewrite(p.in))
-        @test timedwait(() -> parked_on(ts, p.in), 5.0) == :ok
+        # (on Windows it waits for the pipe to close instead of on a request)
+        @test timedwait(() -> !iswritable(p.in), 5.0) == :ok
+        spin()
+        @test !istaskdone(ts)
         cancel!(srcs)
         expect_cancelled(ts)
         cancel!(srcw)
