@@ -606,6 +606,8 @@ static NOINLINE void gc_flush_alloc_acc(jl_thread_gc_num_common_t *num) JL_NOTSA
             jl_atomic_store_relaxed(&gc_heap_trigger.full, 1);
     }
     else {
+        // Heuristic: all threads together may leave at most ~1/4 of what is left uncounted,
+        // so the shares shrink as the heap nears its target.
         limit = (target - heap_size) / (4 * (uint64_t)jl_atomic_load_relaxed(&jl_n_threads) + 4);
         if (limit < GC_ALLOC_ACC_MIN)
             limit = GC_ALLOC_ACC_MIN;
